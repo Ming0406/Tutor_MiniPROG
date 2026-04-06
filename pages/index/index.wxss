@@ -1,0 +1,375 @@
+/* 全局样式重置 */
+page {
+  background: var(--page-background);
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* 聊天主容器 */
+.chat-container {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  background: var(--page-chatBackground);
+  overflow: hidden;
+}
+
+/* 顶部导航栏 */
+.chat-header {
+  background: var(--header-background);
+  padding: 20rpx 20rpx;
+  border-bottom: 1px solid var(--header-borderColor);
+  text-align: center;
+}
+
+.header-content {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 15rpx;
+  flex-direction: row;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 15rpx;
+  justify-content: center;
+}
+
+.avatar-container {
+  position: relative;
+}
+
+.avatar {
+  width: 60rpx;
+  height: 60rpx;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+}
+
+.status-dot {
+  position: absolute;
+  bottom: 5rpx;
+  right: 5rpx;
+  width: 16rpx;
+  height: 16rpx;
+  border-radius: 50%;
+  background: #10b981;
+  border: 2px solid white;
+}
+
+.status-dot.online {
+  background: #10b981;
+}
+
+.status-dot.offline {
+  background: #6b7280;
+}
+
+.status-dot.busy {
+  background: #f59e0b;
+}
+
+.header-info {
+  display: flex;
+  flex-direction: column;
+  gap: 5rpx;
+  align-items: flex-start;
+}
+
+.chat-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: var(--header-nameColor);
+  line-height: 1.2;
+}
+
+.chat-subtitle {
+  font-size: 24rpx;
+  color: var(--header-subtitleColor);
+  opacity: 0.8;
+  line-height: 1.2;
+}
+
+/* 聊天内容区域 */
+.chat-content {
+  flex: 1;
+  padding: 20rpx;
+  overflow-y: auto;
+  background: #ffffff;
+}
+
+/* 连接状态显示 */
+.connection-status {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100%;
+  min-height: 400rpx;
+}
+
+.connection-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 30rpx;
+  padding: 60rpx 40rpx;
+  background: rgba(0, 0, 0, 0.05);
+  border-radius: 20rpx;
+  border: 2rpx solid rgba(0, 0, 0, 0.1);
+}
+
+.connection-text {
+  font-size: 32rpx;
+  color: rgb(0, 0, 0);
+  font-weight: 500;
+  text-align: center;
+}
+
+/* 加载动画 */
+.loading-spinner {
+  width: 60rpx;
+  height: 60rpx;
+  border: 4rpx solid rgba(0, 0, 0, 0.2);
+  border-top: 4rpx solid rgb(0, 0, 0);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+
+
+/* 对话历史 */
+.conversation-history {
+  margin-bottom: 40rpx;
+}
+
+.history-item {
+  margin-bottom: 30rpx;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.history-item.user {
+  align-items: flex-end;
+}
+
+.history-item.assistant {
+  align-items: flex-start;
+}
+
+.message-bubble {
+  max-width: 80%;
+  animation: fadeInUp 0.5s ease;
+}
+
+.history-item.user .message-bubble {
+  align-self: flex-end;
+  margin-right: 70rpx;
+}
+
+.history-item.assistant .message-bubble {
+  align-self: flex-start;
+  margin-left: 10rpx;
+}
+
+
+
+.message-content {
+  width: 100%;
+}
+
+.message-text {
+  background: var(--chatBubbles-assistant-background);
+  padding: 20rpx 25rpx;
+  border-radius: 16rpx;
+  font-size: 28rpx;
+  line-height: 1.5;
+  color: var(--chatBubbles-assistant-textColor);
+  /* word-wrap: break-word; */
+  white-space: pre-line;
+  border: 1px solid var(--chatBubbles-assistant-borderColor);
+}
+
+.history-item.user .message-text {
+  background: var(--chatBubbles-user-background);
+  color: var(--chatBubbles-user-textColor);
+  border: 1px solid var(--chatBubbles-user-borderColor);
+}
+
+/* 连接状态消息样式 */
+.history-item.assistant .message-text[data-connecting="true"] {
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fbbf24;
+  font-style: italic;
+}
+
+/* 错误消息样式 */
+.history-item.assistant .message-text[data-error="true"] {
+  background: #fee2e2;
+  color: #991b1b;
+  border: 1px solid #fca5a5;
+}
+
+.message-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 15rpx;
+  padding: 0 10rpx;
+}
+
+.message-time {
+  font-size: 22rpx;
+  color: #94a3b8;
+}
+
+.history-item.user .message-time {
+  color: rgba(255, 255, 255, 0.7);
+}
+
+
+
+
+
+/* 跟进问题 */
+.follow-up-section {
+  background: white;
+  border-radius: 16rpx;
+  padding: 25rpx;
+  margin-bottom: 40rpx;
+  border: 1px solid #e2e8f0;
+}
+
+.follow-up-header {
+  margin-bottom: 25rpx;
+}
+
+.follow-up-title {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.follow-up-questions {
+  display: flex;
+  flex-direction: column;
+  gap: 15rpx;
+}
+
+.follow-up-btn {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 15rpx;
+  padding: 20rpx 25rpx;
+  text-align: left;
+  font-size: 26rpx;
+  color: #475569;
+  line-height: 1.4;
+  transition: all 0.3s ease;
+}
+
+.follow-up-btn:active {
+  background: #e2e8f0;
+  transform: scale(0.98);
+}
+
+/* 底部输入区域 */
+.chat-input-area {
+  background: var(--input-areaBackground);
+  border-top: 1px solid var(--input-areaBorderColor);
+  padding: 20rpx;
+  position: relative;
+}
+
+.input-container {
+  display: flex;
+  align-items: flex-end;
+  gap: 15rpx;
+  background: var(--input-inputBackground);
+  border: 1px solid var(--input-inputBorderColor);
+  border-radius: 25rpx;
+  padding: 15rpx 20rpx;
+  min-height: 60rpx;
+}
+
+.message-input {
+  flex: 1;
+  font-size: 28rpx;
+  line-height: 1.4;
+  color: rgb(0, 0, 0);
+  background: transparent;
+  border: none;
+  outline: none;
+  resize: none;
+  max-height: 120rpx;
+  min-height: 30rpx;
+}
+
+/* 微信小程序中placeholder颜色的正确设置方式 */
+.message-input {
+  color: rgb(0, 0, 0);
+}
+
+.message-input-placeholder {
+  color: rgb(180, 180, 180);
+}
+
+
+
+/* 滚动底部标记 */
+.scroll-bottom {
+  height: 20rpx;
+}
+
+/* 动画定义 */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30rpx);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+
+
+
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* 响应式设计 */
+@media (max-width: 750rpx) {
+  .chat-container {
+    margin: 10rpx;
+    border-radius: 15px 15px 0 0;
+  }
+  
+  .chat-header {
+    padding: 25rpx 30rpx;
+  }
+  
+  .chat-content {
+    padding: 25rpx 30rpx;
+  }
+  
+  .chat-input-area {
+    padding: 25rpx 30rpx;
+  }
+  
+  .message-bubble {
+    max-width: 85%;
+  }
+}

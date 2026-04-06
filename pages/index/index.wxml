@@ -1,0 +1,90 @@
+<!-- 聊天主容器 -->
+<view class="chat-container" style="{{themeStyles}}">
+  <view class="chat-container" style="{{themeStyles}}">
+  <!-- 顶部导航栏 -->
+  <view class="chat-header">
+    <view class="header-content">
+      <view class="header-left">
+        <view class="avatar-container">
+          <image class="avatar" 
+                 src="{{agentAvatar}}" 
+                 mode="aspectFill"
+                 binderror="onAvatarError"
+                 bindload="onAvatarLoad">
+          </image>
+          <view class="status-dot {{agentStatus || 'online'}}"></view>
+        </view>
+        <view class="header-info">
+          <text class="chat-title">{{agentName || 'AI助手'}}</text>
+          <text class="chat-subtitle" wx:if="{{agentSubtitle}}">{{agentSubtitle}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 聊天内容区域 -->
+  <scroll-view class="chat-content" scroll-y="true" scroll-into-view="{{scrollToView}}" scroll-with-animation="true">
+    <!-- 连接状态显示 -->
+    <view wx:if="{{isConnecting}}" class="connection-status">
+      <view class="connection-container">
+        <view class="loading-spinner"></view>
+        <text class="connection-text">{{connectionMessage}}</text>
+      </view>
+    </view>
+
+    <!-- 对话历史 -->
+    <view wx:if="{{conversationHistory.length}}" class="conversation-history">
+      <view wx:for="{{conversationHistory}}" wx:key="index" class="history-item {{item.role}}">
+        <view class="message-bubble">
+          <view class="message-content">
+            <view class="message-text" 
+                  data-connecting="{{item.isConnecting}}" 
+                  data-error="{{item.isError}}">
+<text style="white-space: pre-line;">{{item.content}}</text>
+            </view>
+            <view class="message-meta">
+              <text class="message-time">{{item.time}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 跟进问题 -->
+    <view wx:if="{{followUpQuestions.length > 0}}" class="follow-up-section">
+      <view class="follow-up-header">
+        <text class="follow-up-title">💭 您可能还想问：</text>
+      </view>
+      <view class="follow-up-questions">
+        <button wx:for="{{followUpQuestions}}" wx:key="index" 
+                class="follow-up-btn" 
+                bindtap="onFollowUpClick" 
+                data-question="{{item}}">
+          {{item}}
+        </button>
+      </view>
+    </view>
+
+    <!-- 滚动到底部标记 -->
+    <view id="scrollBottom" class="scroll-bottom"></view>
+  </scroll-view>
+
+  <!-- 底部输入区域 -->
+  <view class="chat-input-area">
+    <view class="input-container">
+      <textarea 
+        class="message-input" 
+        placeholder="请输入消息..." 
+        placeholder-class="message-input-placeholder"
+        value="{{inputContent}}" 
+        bindinput="onInputChange" 
+        bindconfirm="onAnswerClick"
+        confirm-type="send"
+        auto-height
+        maxlength="500"
+        show-confirm-bar="{{false}}"
+        cursor-spacing="20"
+      />
+    </view>
+  </view>
+</view>
