@@ -14,9 +14,9 @@
 ### 智能体信息
 ```javascript
 agent: {
-  name: '小爱',           // 修改智能体名称
+  name: 'AMT',           // 修改智能体名称
   avatar: '/images/photo.jpeg',   // 头像图片路径（支持jpg、png等格式）
-  subtitle: '你的虚拟女友'      // 修改副标题
+  subtitle: '你的知识图引'      // 修改副标题
 }
 ```
 
