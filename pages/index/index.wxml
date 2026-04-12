@@ -1,6 +1,5 @@
 <!-- 聊天主容器 -->
 <view class="chat-container" style="{{themeStyles}}">
-  <view class="chat-container" style="{{themeStyles}}">
   <!-- 顶部导航栏 -->
   <view class="chat-header">
     <view class="header-content">
