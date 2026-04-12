@@ -1,11 +1,11 @@
 <!-- 聊天主容器 -->
 <view class="chat-container" style="{{themeStyles}}">
-  <view class="chat-container" style="{{themeStyles}}">
   <!-- 顶部导航栏 -->
   <view class="chat-header">
     <view class="header-content">
       <view class="header-left">
         <view class="avatar-container">
+          <view class="avatar-ring {{agentStatus === 'busy' ? 'breathing' : ''}}"></view>
           <image class="avatar" 
                  src="{{agentAvatar}}" 
                  mode="aspectFill"
@@ -23,7 +23,9 @@
   </view>
 
   <!-- 聊天内容区域 -->
-  <scroll-view class="chat-content" scroll-y="true" scroll-into-view="{{scrollToView}}" scroll-with-animation="true">
+  <view class="chat-body">
+    <canvas type="2d" id="particleCanvas" class="particle-canvas"></canvas>
+    <scroll-view class="chat-content" scroll-y="true" scroll-into-view="{{scrollToView}}" scroll-with-animation="true">
     <!-- 连接状态显示 -->
     <view wx:if="{{isConnecting}}" class="connection-status">
       <view class="connection-container">
@@ -40,7 +42,12 @@
             <view class="message-text" 
                   data-connecting="{{item.isConnecting}}" 
                   data-error="{{item.isError}}">
-<text style="white-space: pre-line;">{{item.content}}</text>
+              <block wx:if="{{item.isThinking}}">
+                <text style="white-space: pre-line;">{{thinkingPrefix}}<text class="thinking-dots">{{thinkingDots}}</text>{{thinkingSuffix}}</text>
+              </block>
+              <block wx:else>
+                <text style="white-space: pre-line;">{{item.content}}</text>
+              </block>
             </view>
             <view class="message-meta">
               <text class="message-time">{{item.time}}</text>
@@ -68,6 +75,7 @@
     <!-- 滚动到底部标记 -->
     <view id="scrollBottom" class="scroll-bottom"></view>
   </scroll-view>
+  </view>
 
   <!-- 底部输入区域 -->
   <view class="chat-input-area">

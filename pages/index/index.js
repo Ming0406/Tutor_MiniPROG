@@ -11,6 +11,9 @@ Page({
     followUpQuestions: [], // 存储跟进问题
     conversationHistory: [], // 存储对话历史
     currentUserId: '', // 当前用户ID
+    thinkingDots: '.',
+    thinkingPrefix: themeConfig.messages.thinking.split('...')[0],
+    thinkingSuffix: themeConfig.messages.thinking.split('...')[1] || '',
     
     // 主题相关数据（直接从配置文件读取）
     agentName: themeConfig.agent.name,
@@ -44,12 +47,29 @@ Page({
     
     // 应用主题配置到CSS变量
     this.applyThemeToCSS();
-    
+
     // 隐藏加载提示
     wx.hideLoading();
     
     // 验证SDK配置
     this.validateSdkConfig();
+  },
+
+  onUnload: function() {
+    this.stopThinkingAnimation();
+    this.stopParticleAnimation();
+  },
+
+  onHide: function() {
+    this.stopThinkingAnimation();
+    this.stopParticleAnimation();
+  },
+
+  onShow: function() {
+    if (this._particleList && !this._canvasAnimating) {
+      this._canvasAnimating = true;
+      this.animateParticles();
+    }
   },
   
   // 应用主题配置到CSS变量
@@ -110,7 +130,139 @@ Page({
       duration: 2000
     });
   },
-  
+
+  onReady: function() {
+    this.initParticleCanvas();
+  },
+
+  initParticleCanvas: function() {
+    const query = wx.createSelectorQuery();
+    query.select('#particleCanvas')
+      .fields({ node: true, size: true })
+      .exec((res) => {
+        if (!res[0]) return;
+
+        const canvas = res[0].node;
+        const ctx = canvas.getContext('2d');
+        const dpr = wx.getSystemInfoSync().pixelRatio;
+
+        canvas.width = res[0].width * dpr;
+        canvas.height = res[0].height * dpr;
+        ctx.scale(dpr, dpr);
+
+        const w = res[0].width;
+        const h = res[0].height;
+
+        const particles = [];
+        for (let i = 0; i < 18; i++) {
+          const speed = 0.1 + Math.random() * 0.1;
+          const angle = Math.random() * Math.PI * 2;
+          particles.push({
+            x: Math.random() * w,
+            y: Math.random() * h,
+            size: 3 + Math.random() * 6,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            opacity: 0.15 + Math.random() * 0.2,
+            radius: 1.5 + Math.random() * 1.5
+          });
+        }
+
+        this._canvas = canvas;
+        this._particleCtx = ctx;
+        this._particleList = particles;
+        this._canvasW = w;
+        this._canvasH = h;
+        this._canvasAnimating = true;
+
+        this.animateParticles();
+      });
+  },
+
+  animateParticles: function() {
+    if (!this._canvasAnimating) return;
+
+    const ctx = this._particleCtx;
+    const particles = this._particleList;
+    const w = this._canvasW;
+    const h = this._canvasH;
+
+    ctx.clearRect(0, 0, w, h);
+
+    for (const p of particles) {
+      p.x += p.vx;
+      p.y += p.vy;
+
+      if (p.x < 0 || p.x > w) p.vx *= -1;
+      if (p.y < 0 || p.y > h) p.vy *= -1;
+
+      ctx.fillStyle = 'rgba(140, 180, 210, ' + p.opacity + ')';
+      const half = p.size / 2;
+      const r = p.radius;
+      ctx.beginPath();
+      ctx.moveTo(p.x - half + r, p.y - half);
+      ctx.lineTo(p.x + half - r, p.y - half);
+      ctx.arcTo(p.x + half, p.y - half, p.x + half, p.y - half + r, r);
+      ctx.lineTo(p.x + half, p.y + half - r);
+      ctx.arcTo(p.x + half, p.y + half, p.x + half - r, p.y + half, r);
+      ctx.lineTo(p.x - half + r, p.y + half);
+      ctx.arcTo(p.x - half, p.y + half, p.x - half, p.y + half - r, r);
+      ctx.lineTo(p.x - half, p.y - half + r);
+      ctx.arcTo(p.x - half, p.y - half, p.x - half + r, p.y - half, r);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    const maxDist = 110;
+    for (let i = 0; i < particles.length; i++) {
+      for (let j = i + 1; j < particles.length; j++) {
+        const dx = particles[i].x - particles[j].x;
+        const dy = particles[i].y - particles[j].y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist < maxDist) {
+          const alpha = (1 - dist / maxDist) * 0.12;
+          ctx.strokeStyle = 'rgba(140, 180, 210, ' + alpha + ')';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(particles[i].x, particles[i].y);
+          ctx.lineTo(particles[j].x, particles[j].y);
+          ctx.stroke();
+        }
+      }
+    }
+
+    this._animFrameId = this._canvas.requestAnimationFrame(() => {
+      this.animateParticles();
+    });
+  },
+
+  stopParticleAnimation: function() {
+    this._canvasAnimating = false;
+    if (this._animFrameId && this._canvas) {
+      this._canvas.cancelAnimationFrame(this._animFrameId);
+      this._animFrameId = null;
+    }
+  },
+
+  startThinkingAnimation: function() {
+    this.stopThinkingAnimation();
+    let dotCount = 1;
+    this._thinkingTimer = setInterval(() => {
+      dotCount = (dotCount % 3) + 1;
+      this.setData({
+        thinkingDots: '.'.repeat(dotCount)
+      });
+    }, 500);
+  },
+
+  stopThinkingAnimation: function() {
+    if (this._thinkingTimer) {
+      clearInterval(this._thinkingTimer);
+      this._thinkingTimer = null;
+    }
+    this.setData({ thinkingDots: '.' });
+  },
+
   // 验证SDK配置
   validateSdkConfig: async function() {
     const validation = await CozeSdk.validateConfig();
@@ -260,9 +412,11 @@ Page({
       role: 'assistant',
       content: themeConfig.messages.thinking,
       time: '刚刚',
-      isThinking: true // 标记为思考状态
+      isThinking: true
     });
-    
+
+    this.startThinkingAnimation();
+
     this.setData({
       conversationHistory: newHistory,
       scrollToView: 'scrollBottom'
@@ -305,6 +459,8 @@ Page({
 
   // 更新智能体消息内容
   updateAssistantMessage: function(content) {
+    this.stopThinkingAnimation();
+
     const newHistory = [...this.data.conversationHistory];
     const lastMessage = newHistory[newHistory.length - 1];
     
